@@ -2,56 +2,36 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>GitHub Profil Analitiği</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23fa520f' stroke='%2344403c' stroke-width='1.5'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='-apple-system,BlinkMacSystemFont,Inter,sans-serif' font-weight='800' font-size='13' letter-spacing='-0.5'%3EMK%3C/text%3E%3C/svg%3E">
-  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <script src="https://cdn.tailwindcss.com"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>GitHub Profil Analitiği &amp; Kart Üretici — VibeCodedApps Standalone</title>
+  <!-- Self-Hosted Local Fonts (KVKK m.9 & GDPR Art. 44 — Zero External Font CDN) -->
+  <link rel="stylesheet" href="vendor/fonts/fonts.css">
+  <!-- Precompiled Tailwind CSS + MK Studio Mistral Theme -->
+  <link rel="stylesheet" href="css/tailwind.min.css">
   <link rel="stylesheet" href="css/mistral-theme.css">
   <link rel="stylesheet" href="css/app.css">
-  <style>
-    :root {
-      --mistral-ink: #1c1917;
-      --mistral-slate: #78716c;
-      --mistral-stone: #a8a29e;
-      --mistral-hairline: #e7e5e4;
-      --mistral-cream: #f5f5f4;
-      --mistral-cream-deeper: #e7e5e4;
-      --mistral-cream-light: #fafaf9;
-      --mistral-beige-deep: #d6d3d1;
-    }
-    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background-color: #fafaf9; color: var(--mistral-ink); }
-    h1, h2, h3, h4, .font-editorial { font-family: 'Newsreader', serif; }
-    .font-mono { font-family: 'JetBrains Mono', monospace; }
-    .bg-mistral-cream { background-color: var(--mistral-cream); }
-    .bg-mistral-cream-deeper { background-color: var(--mistral-cream-deeper); }
-    .bg-mistral-cream-light { background-color: var(--mistral-cream-light); }
-    .text-mistral-ink { color: var(--mistral-ink); }
-    .text-mistral-slate { color: var(--mistral-slate); }
-    .text-mistral-stone { color: var(--mistral-stone); }
-    .border-mistral-hairline { border-color: var(--mistral-hairline); }
-    .border-mistral-beige-deep { border-color: var(--mistral-beige-deep); }
-    .hover\\:bg-mistral-cream-deeper:hover { background-color: var(--mistral-cream-deeper) !important; }
-    .hover\\:text-mistral-ink:hover { color: var(--mistral-ink) !important; }
-  </style>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231E2028'/%3E%3Cstop offset='100%25' stop-color='%23090A0F'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='40' height='40' rx='10' fill='url(%23bg)' stroke='%232E323E' stroke-width='1.5'/%3E%3Cpath d='M7.5 27.5V12.5H10.6L14.5 20.2L18.4 12.5H21.5V27.5H18.6V17.6L15.4 23.8H13.6L10.4 17.6V27.5H7.5Z' fill='%23FFFFFF'/%3E%3Cpath d='M24.2 27.5V12.5H27.2V19.2L32.8 12.5H36.5L30.5 19.4L36.8 27.5H33.1L28.4 21.3L27.2 22.7V27.5H24.2Z' fill='%23FFFFFF'/%3E%3Ccircle cx='35.2' cy='9.2' r='2' fill='%23FA520F'/%3E%3C/svg%3E">
+  <script>
+    window.__VIBE_STANDALONE__ = true;
+    window.__VIBE_APP_ID__ = "github-profil";
+  </script>
+  <script src="js/vibe-runtime.js"></script>
 </head>
-<body class="p-4 sm:p-8">
-  <div class="max-w-7xl mx-auto">
-    <div class="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+<body class="bg-mistral-canvas text-mistral-ink min-h-screen flex flex-col antialiased selection:bg-mistral-orange selection:text-white">
+  <main class="flex-1 max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 w-full">
+<div class="vibe-page-header mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div class="flex items-center gap-3">
             
+            <span class="px-2.5 py-0.5 rounded-full bg-orange-50 border border-orange-200 text-mistral-orange text-[11px] font-mono font-bold">Geliştirici Araçları</span>
           </div>
-          <h1 class="text-3xl font-extrabold tracking-tight mt-1 text-mistral-ink flex items-center gap-2">
-            <span><i class="fa-brands fa-github" style="color: rgb(0, 0, 0);"></i></span> GitHub Profil Analitiği & Rozet Üretici
-          </h1>
+          <div class="flex items-center gap-3.5 mt-2"><span class="vibe-header-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg></span><h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-mistral-ink font-editorial">GitHub Profil Analitiği & Rozet Üretici</h1></div>
           <p class="text-mistral-slate text-sm mt-0.5">
             GitHub geliştirici analitiği, dil dağılımı, toplam yıldızlar ve profillere gömülebilir dinamik SVG kartı üretimi.
           </p>
         </div>
 
         <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white border border-mistral-hairline text-xs text-mistral-slate">
-          <span class="w-2 h-2 rounded-full bg-purple-400 animate-pulse"></span>
           <span>GitHub REST API v3</span>
         </div>
       </div>
@@ -68,7 +48,7 @@
               <span class="absolute left-3.5 top-3 text-mistral-stone text-base">@</span>
             </div>
             <button onclick="runGithubAnalysis()" id="btn-analyze" class="px-7 py-3 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold text-sm transition shadow-lg shadow-purple-500/20 shrink-0 flex items-center justify-center gap-2">
-              <span>🚀</span> Profili Analiz Et
+              <span><svg class="w-4 h-4 inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span> Profili Analiz Et
             </button>
           </div>
         </div>
@@ -111,9 +91,9 @@
 
               <!-- Ek Bilgiler (Şirket, Lokasyon, Blog) -->
               <div class="flex flex-wrap items-center justify-center sm:justify-start gap-4 mt-3 pt-3 border-t border-mistral-hairline text-xs text-mistral-slate">
-                <span id="meta-company" class="flex items-center gap-1.5 truncate">🏢 -</span>
-                <span id="meta-location" class="flex items-center gap-1.5 truncate">📍 -</span>
-                <a id="meta-blog" href="#" target="_blank" rel="noopener" class="text-purple-400 hover:underline flex items-center gap-1.5 truncate">🔗 -</a>
+                <span id="meta-company" class="flex items-center gap-1.5 truncate">-</span>
+                <span id="meta-location" class="flex items-center gap-1.5 truncate">-</span>
+                <a id="meta-blog" href="#" target="_blank" rel="noopener" class="text-purple-400 hover:underline flex items-center gap-1.5 truncate">-</a>
               </div>
             </div>
 
@@ -123,11 +103,11 @@
           <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 mt-6 pt-6 border-t border-mistral-hairline">
             <div class="p-4 rounded-2xl bg-white border border-mistral-hairline text-center">
               <span class="text-[10px] text-mistral-slate uppercase font-semibold">Kazanılan Yıldız</span>
-              <div id="stat-stars" class="text-xl sm:text-2xl font-black text-amber-500 font-mono mt-1">⭐ 0</div>
+              <div id="stat-stars" class="text-xl sm:text-2xl font-black text-amber-500 font-mono mt-1">0</div>
             </div>
             <div class="p-4 rounded-2xl bg-white border border-mistral-hairline text-center">
               <span class="text-[10px] text-mistral-slate uppercase font-semibold">Yıldızlanan (Starred)</span>
-              <div id="stat-starred" class="text-xl sm:text-2xl font-black text-purple-600 font-mono mt-1">🌟 0</div>
+              <div id="stat-starred" class="text-xl sm:text-2xl font-black text-purple-600 font-mono mt-1">0</div>
             </div>
             <div class="p-4 rounded-2xl bg-white border border-mistral-hairline text-center">
               <span class="text-[10px] text-mistral-slate uppercase font-semibold">Açık Repo</span>
@@ -150,10 +130,10 @@
             <div>
               <div class="flex items-center gap-2 mb-1">
                 <button onclick="switchLangTab('starred')" id="tab-lang-starred" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-purple-600 text-white transition shadow-sm flex items-center gap-1.5 cursor-pointer">
-                  <span>🌟</span> Takip Edilen Projeler (İlgi Alanları)
+                  <span><svg class="w-4 h-4 inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span> Takip Edilen Projeler (İlgi Alanları)
                 </button>
                 <button onclick="switchLangTab('owned')" id="tab-lang-owned" class="px-3.5 py-1.5 rounded-xl text-xs font-medium text-mistral-ink font-bold bg-mistral-cream hover:bg-mistral-cream-deeper text-mistral-ink border border-mistral-beige-deep transition flex items-center gap-1.5 cursor-pointer">
-                  <span>💻</span> Bizzat Yazılan Projeler
+                  <span><svg class="w-4 h-4 inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></span> Bizzat Yazılan Projeler
                 </button>
               </div>
               <p class="text-mistral-slate text-xs mt-0.5" id="lang-tab-desc">Yıldızladığınız açık kaynak projelerin teknoloji ve dil dağılımı:</p>
@@ -177,7 +157,7 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h3 class="text-base font-bold text-mistral-ink flex items-center gap-2">
-                <span>🏷️</span> GitHub Profilinize Gömülebilir SVG İstatistik Kartı
+                <span><svg class="w-4 h-4 inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg></span> GitHub Profilinize Gömülebilir SVG İstatistik Kartı
               </h3>
               <p class="text-mistral-slate text-xs mt-0.5">
                 Kendi GitHub README.md dosyanıza veya kişisel portföyünüze ekleyebileceğiniz dinamik kart:
@@ -208,7 +188,7 @@
                   <label class="text-[11px] text-mistral-slate uppercase font-mono font-bold">Markdown Kodu (GitHub README):</label>
                   <button onclick="copySnippet('md')" class="text-xs text-purple-400 hover:underline">Kopyala</button>
                 </div>
-                <textarea id="snippet-md" rows="2" readonly class="w-full p-2.5 rounded-xl bg-white border border-mistral-hairline text-xs font-mono text-purple-300 focus:outline-none"></textarea>
+                <textarea id="snippet-md" rows="2" readonly class="w-full p-2.5 rounded-xl bg-white border border-mistral-hairline text-xs font-mono text-purple-300 focus:outline-none vibe-autogrow"></textarea>
               </div>
 
               <div>
@@ -216,7 +196,7 @@
                   <label class="text-[11px] text-mistral-slate uppercase font-mono font-bold">HTML Gömme Kodu (Web Siteleri İçin):</label>
                   <button onclick="copySnippet('html')" class="text-xs text-purple-400 hover:underline">Kopyala</button>
                 </div>
-                <textarea id="snippet-html" rows="2" readonly class="w-full p-2.5 rounded-xl bg-white border border-mistral-hairline text-xs font-mono text-mistral-slate focus:outline-none"></textarea>
+                <textarea id="snippet-html" rows="2" readonly class="w-full p-2.5 rounded-xl bg-white border border-mistral-hairline text-xs font-mono text-mistral-slate focus:outline-none vibe-autogrow"></textarea>
               </div>
             </div>
           </div>
@@ -227,10 +207,10 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-mistral-hairline">
             <div class="flex items-center gap-2">
               <button onclick="switchRepoTab('starred')" id="tab-btn-starred" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-purple-600 text-white transition shadow-sm flex items-center gap-1.5 cursor-pointer">
-                <span>🌟</span> Yıldızlanan Repolar (<span id="tab-count-starred">0</span>)
+                <span><svg class="w-4 h-4 inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span> Yıldızlanan Repolar (<span id="tab-count-starred">0</span>)
               </button>
               <button onclick="switchRepoTab('owned')" id="tab-btn-owned" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-mistral-ink font-bold bg-mistral-cream hover:bg-mistral-cream-deeper text-mistral-ink border border-mistral-beige-deep transition flex items-center gap-1.5 cursor-pointer">
-                <span>📦</span> Kendi Repoları (<span id="tab-count-owned">0</span>)
+                <span><svg class="w-4 h-4 inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></span> Kendi Repoları (<span id="tab-count-owned">0</span>)
               </button>
             </div>
             <span class="text-xs text-mistral-stone font-mono" id="repo-view-hint">Yıldızlanan projeler listeleniyor</span>
@@ -253,12 +233,15 @@
       <div id="github-toast" class="hidden fixed bottom-6 right-6 py-2.5 px-4 rounded-xl bg-purple-600 text-white font-bold text-xs shadow-2xl transition z-50"></div>
 
       <!-- İstemci Mantığı -->
-  </div>
+  </main>
 
-  <footer class="mt-16 text-center text-xs text-mistral-stone border-t border-mistral-hairline pt-6">
-    <p><a href="https://github.com/melihkarasu/VibeCodedApps" target="_blank" rel="noopener" class="underline hover:text-mistral-ink">VibeCodedApps</a> projesinin parçası • Açık Kaynak Standalone Sürüm • Veriler: <a href="https://docs.github.com/en/rest" target="_blank" rel="noopener" class="underline hover:text-mistral-ink">GitHub REST API</a> (doğrudan, CORS-açık) • SVG Kart: app.melihkarasu.com üretim servisi</p>
+  <div class="sunset-stripe mt-auto"></div>
+  <footer class="bg-mistral-cream border-t border-mistral-beige-deep py-5 px-4 sm:px-6 text-mistral-slate text-xs">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span>MK Studio · Zero-Backend Standalone Edition (Veriler yalnızca tarayıcınızda saklanır)</span>
+      <a href="https://github.com/melihkarasu/VibeCodedApps" target="_blank" rel="noopener noreferrer" class="hover:text-mistral-orange transition font-medium">VibeCodedApps Monorepo &rarr;</a>
+    </div>
   </footer>
-
-  <script src="js/app.js"></script>
+  <script src="js/app.js" defer></script>
 </body>
 </html>

@@ -1,96 +1,12 @@
-        // Standalone: GitHub API doğrudan (CORS-açık) + istatistik katmanı istemci tarafında
-        const GITHUB_API = 'https://api.github.com';
-        async function fetchGithubStats(username) {
-          const cleanUser = (username || '').trim().replace(/^@/, '');
-          if (!/^[a-zA-Z0-9](?:[a-zA-Z0-9]|-(?=[a-zA-Z0-9])){0,38}$/.test(cleanUser)) {
-            throw new Error('Geçersiz GitHub kullanıcı adı formatı');
-          }
-
-          const headers = { 'Accept': 'application/vnd.github+json' };
-          const [uRes, rRes, sRes] = await Promise.all([
-            fetch(GITHUB_API + '/users/' + encodeURIComponent(cleanUser), { headers }),
-            fetch(GITHUB_API + '/users/' + encodeURIComponent(cleanUser) + '/repos?per_page=100&sort=pushed', { headers }),
-            fetch(GITHUB_API + '/users/' + encodeURIComponent(cleanUser) + '/starred?per_page=100', { headers })
-          ]);
-
-          if (!uRes.ok) {
-            throw new Error(uRes.status === 404 ? 'GitHub kullanıcısı bulunamadı' : 'GitHub servisine ulaşılamadı');
-          }
-
-          const user = await uRes.json();
-          const repos = rRes.ok ? await rRes.json() : [];
-          const starredRaw = sRes.ok ? await sRes.json() : [];
-
-          // İstatistik hesaplamaları (proxy ile birebir)
-          let totalStarsEarned = 0;
-          let totalForks = 0;
-          const langCounts = {};
-          if (Array.isArray(repos)) {
-            repos.forEach(r => {
-              totalStarsEarned += (r.stargazers_count || 0);
-              totalForks += (r.forks_count || 0);
-              if (r.language) langCounts[r.language] = (langCounts[r.language] || 0) + 1;
-            });
-          }
-
-          const starredRepos = Array.isArray(starredRaw) ? starredRaw.map(s => ({
-            name: s.name,
-            full_name: s.full_name,
-            html_url: s.html_url,
-            description: s.description,
-            language: s.language,
-            stargazers_count: s.stargazers_count,
-            forks_count: s.forks_count,
-            owner: { login: s.owner && s.owner.login, avatar_url: s.owner && s.owner.avatar_url }
-          })) : [];
-
-          const totalOwnedWithLang = Object.values(langCounts).reduce((a, b) => a + b, 0);
-          const languages = {};
-          Object.entries(langCounts).sort((a, b) => b[1] - a[1]).forEach(([lang, count]) => {
-            languages[lang] = totalOwnedWithLang > 0 ? Math.round((count / totalOwnedWithLang) * 100) : 0;
-          });
-
-          const starredLangCounts = {};
-          starredRepos.forEach(s => { if (s.language) starredLangCounts[s.language] = (starredLangCounts[s.language] || 0) + 1; });
-          const totalStarredWithLang = Object.values(starredLangCounts).reduce((a, b) => a + b, 0);
-          const starredLanguages = {};
-          Object.entries(starredLangCounts).sort((a, b) => b[1] - a[1]).forEach(([lang, count]) => {
-            starredLanguages[lang] = totalStarredWithLang > 0 ? Math.round((count / totalStarredWithLang) * 100) : 0;
-          });
-
-          const topRepos = Array.isArray(repos)
-            ? [...repos].sort((a, b) => (b.stargazers_count || 0) - (a.stargazers_count || 0)).slice(0, 6)
-            : [];
-
-          return {
-            success: true,
-            user: {
-              login: user.login,
-              name: user.name || user.login,
-              avatar_url: user.avatar_url,
-              html_url: user.html_url,
-              bio: user.bio,
-              company: user.company,
-              location: user.location,
-              blog: user.blog,
-              public_repos: user.public_repos,
-              followers: user.followers,
-              following: user.following,
-              created_at: user.created_at
-            },
-            totalStars: totalStarsEarned,
-            totalStarsEarned,
-            totalStarred: starredRepos.length,
-            starredCount: starredRepos.length,
-            totalForks,
-            languages,
-            starredLanguages,
-            hasOwnedLanguages: Object.keys(languages).length > 0,
-            hasStarredLanguages: Object.keys(starredLanguages).length > 0,
-            topRepos,
-            starredRepos
-          };
-        }
+/* Standalone Runtime Shim (github-profil) — zero-backend, zero-login, localStorage-only via VibeRuntime */
+window.__VIBE_STANDALONE__ = true;
+window.__VIBE_APP_ID__ = "github-profil";
+if (typeof window.isLoggedIn !== 'function') window.isLoggedIn = function () { return false; };
+if (typeof window.getCurrentUser !== 'function') window.getCurrentUser = function () { return null; };
+if (typeof window.syncAppUserData !== 'function') window.syncAppUserData = async function () { return null; };
+if (typeof window.saveAppUserData !== 'function') window.saveAppUserData = async function (aid, k, v) {
+  return window.VibeRuntime ? window.VibeRuntime.storage.set(aid, k, v) : false;
+};
 
 function safeCopyToClipboard(text, msg) {
   if (window.copyToClipboard) {
@@ -99,7 +15,7 @@ function safeCopyToClipboard(text, msg) {
   }
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(text).then(() => {
-      if (window.showToast) window.showToast('✓ ' + (msg || 'Panoya kopyalandı!'));
+      if (window.showToast) window.showToast('' + (msg || 'Panoya kopyalandı!'));
     }).catch(() => fallbackExecCopy(text, msg));
   } else {
     fallbackExecCopy(text, msg);
@@ -114,7 +30,7 @@ function fallbackExecCopy(text, msg) {
   ta.select();
   try {
     document.execCommand('copy');
-    if (window.showToast) window.showToast('✓ ' + (msg || 'Panoya kopyalandı!'));
+    if (window.showToast) window.showToast('' + (msg || 'Panoya kopyalandı!'));
   } catch(e) {
     if (window.showToast) window.showToast('Kopyalama başarısız');
   }
@@ -151,7 +67,8 @@ let currentCardTheme = 'dark';
           showLoading(true);
 
           try {
-            const data = await fetchGithubStats(user);
+            const res = await fetch(`/api/github/user?username=${encodeURIComponent(user)}`);
+            const data = await res.json();
 
             if (!data.success) {
               throw new Error(data.error || 'Kullanıcı bulunamadı');
@@ -198,17 +115,17 @@ let currentCardTheme = 'dark';
           document.getElementById('badge-join-date').innerText = `${years > 0 ? years + ' yıldır üye' : 'Yeni üye'}`;
           
           let rank = 'Junior Explorer';
-          if (u.public_repos > 50 || data.totalStars > 100) rank = 'Master Architect 🏆';
-          else if (u.public_repos > 20 || data.totalStars > 20) rank = 'Senior Hacker ⚡';
-          else if (years >= 2) rank = 'Active Developer 🚀';
+          if (u.public_repos > 50 || data.totalStars > 100) rank = 'Master Architect ';
+          else if (u.public_repos > 20 || data.totalStars > 20) rank = 'Senior Hacker ';
+          else if (years >= 2) rank = 'Active Developer ';
           document.getElementById('badge-dev-rank').innerText = rank;
 
           // Meta Bilgileri
-          document.getElementById('meta-company').innerText = u.company ? '🏢 ' + u.company : '';
-          document.getElementById('meta-location').innerText = u.location ? '📍 ' + u.location : '';
+          document.getElementById('meta-company').innerText = u.company ? '' + u.company : '';
+          document.getElementById('meta-location').innerText = u.location ? '' + u.location : '';
           const blogEl = document.getElementById('meta-blog');
           if (u.blog) {
-            blogEl.innerText = '🔗 ' + u.blog.replace(/^https?:\/\//, '');
+            blogEl.innerText = '' + u.blog.replace(/^https?:\/\//, '');
             blogEl.href = u.blog.startsWith('http') ? u.blog : 'https://' + u.blog;
             blogEl.classList.remove('hidden');
           } else {
@@ -222,8 +139,8 @@ let currentCardTheme = 'dark';
           const elFollowers = document.getElementById('stat-followers');
           const elFollowing = document.getElementById('stat-following');
 
-          if (elStars) elStars.innerText = '⭐ ' + (data.totalStarsEarned || data.totalStars || 0).toLocaleString('tr-TR');
-          if (elStarred) elStarred.innerText = '🌟 ' + (data.starredCount || 0).toLocaleString('tr-TR');
+          if (elStars) elStars.innerText = '' + (data.totalStarsEarned || data.totalStars || 0).toLocaleString('tr-TR');
+          if (elStarred) elStarred.innerText = '' + (data.starredCount || 0).toLocaleString('tr-TR');
           if (elRepos) elRepos.innerText = (u.public_repos || 0).toLocaleString('tr-TR');
           if (elFollowers) elFollowers.innerText = (u.followers !== undefined ? u.followers : 0).toLocaleString('tr-TR');
           if (elFollowing) elFollowing.innerText = (u.following !== undefined ? u.following : 0).toLocaleString('tr-TR');
@@ -302,8 +219,8 @@ let currentCardTheme = 'dark';
                   ${r.language || 'Düz Metin'}
                 </span>
                 <div class="flex items-center gap-3 font-semibold text-mistral-ink">
-                  <span class="text-amber-500 font-bold">⭐ ${Number(r.stargazers_count || 0).toLocaleString('en-US')}</span>
-                  <span>🍴 ${Number(r.forks_count || 0).toLocaleString('en-US')}</span>
+                  <span class="text-amber-500 font-bold">${Number(r.stargazers_count || 0).toLocaleString('en-US')}</span>
+                  <span>${Number(r.forks_count || 0).toLocaleString('en-US')}</span>
                 </div>
               </div>
             </div>
@@ -396,8 +313,8 @@ let currentCardTheme = 'dark';
                   ${r.language || 'Düz Metin'}
                 </span>
                 <div class="flex items-center gap-3">
-                  <span>⭐ ${r.stargazers_count}</span>
-                  <span>🍴 ${r.forks_count}</span>
+                  <span>${r.stargazers_count}</span>
+                  <span>${r.forks_count}</span>
                 </div>
               </div>
             </div>
@@ -413,7 +330,7 @@ let currentCardTheme = 'dark';
               if (t === theme) {
                 btn.className = 'px-3 py-1 rounded-lg font-bold bg-purple-600 text-white transition shadow';
               } else {
-                btn.className = 'px-3 py-1 rounded-lg font-bold text-mistral-slate hover:text-white transition';
+                btn.className = 'px-3 py-1 rounded-lg font-bold text-mistral-slate hover:text-mistral-ink hover:bg-mistral-cream transition';
               }
             }
           });
@@ -423,8 +340,7 @@ let currentCardTheme = 'dark';
         }
 
         function generateSvgCardPreview(user, theme) {
-          // Standalone: SVG kart app.melihkarasu.com üretim servisinden (img tag CORS gerektirmez)
-          const baseUrl = 'https://app.melihkarasu.com';
+          const baseUrl = window.location.origin;
           const cleanUser = encodeURIComponent(user);
           const cleanTheme = encodeURIComponent(theme);
           const cardUrl = `${baseUrl}/api/github/card?user=${cleanUser}&theme=${cleanTheme}`;
