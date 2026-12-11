@@ -44,10 +44,10 @@
           </label>
           <div class="flex flex-col sm:flex-row gap-3">
             <div class="relative flex-1">
-              <input type="text" id="input-github-user" value="melihkarasu" placeholder="GitHub kullanıcı adı girin..." onkeyup="if(event.key==='Enter') runGithubAnalysis()" class="w-full pl-10 pr-4 py-3 rounded-xl bg-white border border-mistral-hairline text-sm text-mistral-ink placeholder-slate-500 focus:border-purple-400 focus:outline-none font-mono">
+              <input type="text" id="input-github-user" value="melihkarasu" placeholder="GitHub kullanıcı adı girin..." data-vibe-onkeydown="enter|runGithubAnalysis" class="w-full pl-10 pr-4 py-3 rounded-xl bg-white border border-mistral-hairline text-sm text-mistral-ink placeholder-slate-500 focus:border-purple-400 focus:outline-none font-mono">
               <span class="absolute left-3.5 top-3 text-mistral-stone text-base">@</span>
             </div>
-            <button onclick="runGithubAnalysis()" id="btn-analyze" class="px-7 py-3 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold text-sm transition shadow-lg shadow-purple-500/20 shrink-0 flex items-center justify-center gap-2">
+            <button data-vibe-onclick="runGithubAnalysis" id="btn-analyze" class="px-7 py-3 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold text-sm transition shadow-lg shadow-purple-500/20 shrink-0 flex items-center justify-center gap-2">
               <span><svg class="w-4 h-4 inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span> Profili Analiz Et
             </button>
           </div>
@@ -56,11 +56,11 @@
         <!-- Hızlı Örnekler -->
         <div class="flex flex-wrap items-center gap-2 text-xs pt-1">
           <span class="text-mistral-stone text-[11px]">Hızlı Profiller:</span>
-          <button onclick="quickAnalyze('melihkarasu')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-mistral-cream border border-mistral-hairline text-mistral-slate transition">@melihkarasu</button>
-          <button onclick="quickAnalyze('torvalds')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-mistral-cream border border-mistral-hairline text-mistral-slate transition">@torvalds (Linus)</button>
-          <button onclick="quickAnalyze('shadcn')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-mistral-cream border border-mistral-hairline text-mistral-slate transition">@shadcn</button>
-          <button onclick="quickAnalyze('antfu')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-mistral-cream border border-mistral-hairline text-mistral-slate transition">@antfu (Anthony Fu)</button>
-          <button onclick="quickAnalyze('yyx990803')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-mistral-cream border border-mistral-hairline text-mistral-slate transition">@yyx990803 (Evan You)</button>
+          <button data-vibe-onclick="quickAnalyze|s:bWVsaWhrYXJhc3U=" class="px-2.5 py-1 rounded-lg bg-white hover:bg-mistral-cream border border-mistral-hairline text-mistral-slate transition">@melihkarasu</button>
+          <button data-vibe-onclick="quickAnalyze|s:dG9ydmFsZHM=" class="px-2.5 py-1 rounded-lg bg-white hover:bg-mistral-cream border border-mistral-hairline text-mistral-slate transition">@torvalds (Linus)</button>
+          <button data-vibe-onclick="quickAnalyze|s:c2hhZGNu" class="px-2.5 py-1 rounded-lg bg-white hover:bg-mistral-cream border border-mistral-hairline text-mistral-slate transition">@shadcn</button>
+          <button data-vibe-onclick="quickAnalyze|s:YW50ZnU=" class="px-2.5 py-1 rounded-lg bg-white hover:bg-mistral-cream border border-mistral-hairline text-mistral-slate transition">@antfu (Anthony Fu)</button>
+          <button data-vibe-onclick="quickAnalyze|s:eXl4OTkwODAz" class="px-2.5 py-1 rounded-lg bg-white hover:bg-mistral-cream border border-mistral-hairline text-mistral-slate transition">@yyx990803 (Evan You)</button>
         </div>
       </div>
 
@@ -129,10 +129,10 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-mistral-hairline">
             <div>
               <div class="flex items-center gap-2 mb-1">
-                <button onclick="switchLangTab('starred')" id="tab-lang-starred" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-purple-600 text-white transition shadow-sm flex items-center gap-1.5 cursor-pointer">
+                <button data-vibe-onclick="switchLangTab|s:c3RhcnJlZA==" id="tab-lang-starred" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-purple-600 text-white transition shadow-sm flex items-center gap-1.5 cursor-pointer">
                   <span><svg class="w-4 h-4 inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span> Takip Edilen Projeler (İlgi Alanları)
                 </button>
-                <button onclick="switchLangTab('owned')" id="tab-lang-owned" class="px-3.5 py-1.5 rounded-xl text-xs font-medium text-mistral-ink font-bold bg-mistral-cream hover:bg-mistral-cream-deeper text-mistral-ink border border-mistral-beige-deep transition flex items-center gap-1.5 cursor-pointer">
+                <button data-vibe-onclick="switchLangTab|s:b3duZWQ=" id="tab-lang-owned" class="px-3.5 py-1.5 rounded-xl text-xs font-medium text-mistral-ink font-bold bg-mistral-cream hover:bg-mistral-cream-deeper text-mistral-ink border border-mistral-beige-deep transition flex items-center gap-1.5 cursor-pointer">
                   <span><svg class="w-4 h-4 inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></span> Bizzat Yazılan Projeler
                 </button>
               </div>
@@ -166,10 +166,10 @@
 
             <!-- Tema Seçici -->
             <div class="flex p-1 rounded-xl bg-white border border-mistral-hairline text-xs">
-              <button onclick="setCardTheme('dark')" id="ct-dark" class="px-3 py-1 rounded-lg font-bold bg-purple-600 text-white transition shadow">Dark</button>
-              <button onclick="setCardTheme('cyberpunk')" id="ct-cyberpunk" class="px-3 py-1 rounded-lg font-bold text-mistral-slate hover:text-mistral-ink transition">Cyberpunk</button>
-              <button onclick="setCardTheme('emerald')" id="ct-emerald" class="px-3 py-1 rounded-lg font-bold text-mistral-slate hover:text-mistral-ink transition">Emerald</button>
-              <button onclick="setCardTheme('slate')" id="ct-slate" class="px-3 py-1 rounded-lg font-bold text-mistral-slate hover:text-mistral-ink transition">Slate</button>
+              <button data-vibe-onclick="setCardTheme|s:ZGFyaw==" id="ct-dark" class="px-3 py-1 rounded-lg font-bold bg-purple-600 text-white transition shadow">Dark</button>
+              <button data-vibe-onclick="setCardTheme|s:Y3liZXJwdW5r" id="ct-cyberpunk" class="px-3 py-1 rounded-lg font-bold text-mistral-slate hover:text-mistral-ink transition">Cyberpunk</button>
+              <button data-vibe-onclick="setCardTheme|s:ZW1lcmFsZA==" id="ct-emerald" class="px-3 py-1 rounded-lg font-bold text-mistral-slate hover:text-mistral-ink transition">Emerald</button>
+              <button data-vibe-onclick="setCardTheme|s:c2xhdGU=" id="ct-slate" class="px-3 py-1 rounded-lg font-bold text-mistral-slate hover:text-mistral-ink transition">Slate</button>
             </div>
           </div>
 
@@ -186,7 +186,7 @@
               <div>
                 <div class="flex justify-between items-center mb-1">
                   <label class="text-[11px] text-mistral-slate uppercase font-mono font-bold">Markdown Kodu (GitHub README):</label>
-                  <button onclick="copySnippet('md')" class="text-xs text-purple-400 hover:underline">Kopyala</button>
+                  <button data-vibe-onclick="copySnippet|s:bWQ=" class="text-xs text-purple-400 hover:underline">Kopyala</button>
                 </div>
                 <textarea id="snippet-md" rows="2" readonly class="w-full p-2.5 rounded-xl bg-white border border-mistral-hairline text-xs font-mono text-purple-300 focus:outline-none vibe-autogrow"></textarea>
               </div>
@@ -194,7 +194,7 @@
               <div>
                 <div class="flex justify-between items-center mb-1">
                   <label class="text-[11px] text-mistral-slate uppercase font-mono font-bold">HTML Gömme Kodu (Web Siteleri İçin):</label>
-                  <button onclick="copySnippet('html')" class="text-xs text-purple-400 hover:underline">Kopyala</button>
+                  <button data-vibe-onclick="copySnippet|s:aHRtbA==" class="text-xs text-purple-400 hover:underline">Kopyala</button>
                 </div>
                 <textarea id="snippet-html" rows="2" readonly class="w-full p-2.5 rounded-xl bg-white border border-mistral-hairline text-xs font-mono text-mistral-slate focus:outline-none vibe-autogrow"></textarea>
               </div>
@@ -206,10 +206,10 @@
         <div class="p-6 sm:p-8 rounded-3xl bg-white border border-mistral-hairline shadow-xl space-y-5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-mistral-hairline">
             <div class="flex items-center gap-2">
-              <button onclick="switchRepoTab('starred')" id="tab-btn-starred" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-purple-600 text-white transition shadow-sm flex items-center gap-1.5 cursor-pointer">
+              <button data-vibe-onclick="switchRepoTab|s:c3RhcnJlZA==" id="tab-btn-starred" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-purple-600 text-white transition shadow-sm flex items-center gap-1.5 cursor-pointer">
                 <span><svg class="w-4 h-4 inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span> Yıldızlanan Repolar (<span id="tab-count-starred">0</span>)
               </button>
-              <button onclick="switchRepoTab('owned')" id="tab-btn-owned" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-mistral-ink font-bold bg-mistral-cream hover:bg-mistral-cream-deeper text-mistral-ink border border-mistral-beige-deep transition flex items-center gap-1.5 cursor-pointer">
+              <button data-vibe-onclick="switchRepoTab|s:b3duZWQ=" id="tab-btn-owned" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-mistral-ink font-bold bg-mistral-cream hover:bg-mistral-cream-deeper text-mistral-ink border border-mistral-beige-deep transition flex items-center gap-1.5 cursor-pointer">
                 <span><svg class="w-4 h-4 inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></span> Kendi Repoları (<span id="tab-count-owned">0</span>)
               </button>
             </div>
