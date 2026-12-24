@@ -8,6 +8,91 @@ if (typeof window.saveAppUserData !== 'function') window.saveAppUserData = async
   return window.VibeRuntime ? window.VibeRuntime.storage.set(aid, k, v) : false;
 };
 
+function isGithubStandalone() {
+  if (typeof window !== 'undefined' && window.__VIBE_STANDALONE__ === true) return true;
+  if (typeof window !== 'undefined' && window.VibeRuntime && window.VibeRuntime.isStandalone === true) return true;
+  try {
+    const h = (window.location && window.location.hostname) || '';
+    const p = (window.location && window.location.protocol) || '';
+    return p === 'file:' || h.endsWith('.github.io');
+  } catch (_) { return false; }
+}
+
+function escapeSvgXml(s) {
+  return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function buildStandaloneGithubCardUri(user, theme, stats) {
+  const themes = {
+    dark: { bg1: '#0f172a', bg2: '#1e293b', border: '#334155', title: '#f8fafc', accent: '#a855f7', text: '#94a3b8' },
+    cyberpunk: { bg1: '#080811', bg2: '#161129', border: '#ec4899', title: '#06b6d4', accent: '#ec4899', text: '#cbd5e1' },
+    emerald: { bg1: '#062016', bg2: '#0b3524', border: '#10b981', title: '#34d399', accent: '#10b981', text: '#a7f3d0' },
+    slate: { bg1: '#18181b', bg2: '#27272a', border: '#3f3f46', title: '#f4f4f5', accent: '#38bdf8', text: '#a1a1aa' }
+  };
+  const t = themes[theme] || themes.dark;
+  const uName = escapeSvgXml(String((stats && stats.user && stats.user.name) || user).slice(0, 40));
+  const uLogin = escapeSvgXml(String((stats && stats.user && stats.user.login) || user).slice(0, 40));
+  const starsEarned = Number((stats && stats.totalStarsEarned) || 0);
+  const starredCount = Number((stats && stats.starredCount) || 0);
+  const displayStars = starsEarned > 0 ? starsEarned : starredCount;
+  const starsLabel = starsEarned > 0 ? 'YILDIZLAR' : 'YILDIZLANAN';
+  const repos = Number((stats && stats.user && stats.user.public_repos) || starredCount || 0);
+  const followers = Number((stats && stats.user && stats.user.followers) || 0);
+  const topLang = escapeSvgXml(String((stats && stats.languages && Object.keys(stats.languages)[0]) || 'Genel').slice(0, 9));
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="460" height="190" viewBox="0 0 460 190" fill="none"><rect width="460" height="190" rx="16" fill="${t.bg1}" stroke="${t.border}" stroke-width="1.5"/><text x="24" y="38" fill="${t.title}" font-family="system-ui,sans-serif" font-size="16" font-weight="800">${uName}</text><text x="24" y="56" fill="${t.accent}" font-family="system-ui,sans-serif" font-size="12" font-weight="600">@${uLogin}</text><g transform="translate(24,76)"><rect x="0" y="0" width="95" height="52" rx="10" fill="${t.bg2}"/><text x="12" y="20" fill="${t.text}" font-family="system-ui,sans-serif" font-size="9" font-weight="700">${starsLabel}</text><text x="12" y="40" fill="#fbbf24" font-family="system-ui,sans-serif" font-size="15" font-weight="800">★ ${displayStars}</text><rect x="105" y="0" width="95" height="52" rx="10" fill="${t.bg2}"/><text x="117" y="20" fill="${t.text}" font-family="system-ui,sans-serif" font-size="9" font-weight="700">REPOLAR</text><text x="117" y="40" fill="#f8fafc" font-family="system-ui,sans-serif" font-size="15" font-weight="800">${repos}</text><rect x="210" y="0" width="95" height="52" rx="10" fill="${t.bg2}"/><text x="222" y="20" fill="${t.text}" font-family="system-ui,sans-serif" font-size="9" font-weight="700">TAKİPÇİLER</text><text x="222" y="40" fill="${t.accent}" font-family="system-ui,sans-serif" font-size="15" font-weight="800">${followers}</text><rect x="315" y="0" width="95" height="52" rx="10" fill="${t.bg2}"/><text x="327" y="20" fill="${t.text}" font-family="system-ui,sans-serif" font-size="9" font-weight="700">LİDER DİL</text><text x="327" y="40" fill="${t.title}" font-family="system-ui,sans-serif" font-size="13" font-weight="800">${topLang}</text></g><path d="M24 150 L436 150" stroke="${t.border}" stroke-width="1"/><text x="24" y="172" fill="${t.text}" font-family="system-ui,sans-serif" font-size="10" font-weight="500">VibeCodedApps • GitHub Developer Stats</text><text x="436" y="172" text-anchor="end" fill="${t.accent}" font-family="system-ui,sans-serif" font-size="10" font-weight="700">● LIVE STATS</text></svg>`;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+
+async function fetchGithubUserStandalone(username) {
+  if (!/^[a-zA-Z0-9](?:[a-zA-Z0-9]|-(?=[a-zA-Z0-9])){0,38}$/.test(username)) {
+    return { success: false, error: 'Geçersiz GitHub kullanıcı adı formatı' };
+  }
+  const enc = encodeURIComponent(username);
+  const [uRes, rRes, sRes] = await Promise.all([
+    fetch(`https://api.github.com/users/${enc}`),
+    fetch(`https://api.github.com/users/${enc}/repos?per_page=100&sort=pushed`),
+    fetch(`https://api.github.com/users/${enc}/starred?per_page=100`)
+  ]);
+  if (uRes.status === 403 || uRes.status === 429) {
+    return { success: false, error: 'GitHub API hız sınırı (saatte 60 istek) aşıldı. Lütfen daha sonra tekrar deneyin.' };
+  }
+  if (!uRes.ok) {
+    return { success: false, error: 'GitHub kullanıcısı bulunamadı' };
+  }
+  const user = await uRes.json();
+  const repos = rRes.ok ? await rRes.json() : [];
+  const starredRaw = sRes.ok ? await sRes.json() : [];
+  let totalStarsEarned = 0; let totalForks = 0; const langCounts = {};
+  if (Array.isArray(repos)) {
+    repos.forEach(r => {
+      totalStarsEarned += (r.stargazers_count || 0);
+      totalForks += (r.forks_count || 0);
+      if (r.language) langCounts[r.language] = (langCounts[r.language] || 0) + 1;
+    });
+  }
+  const starredRepos = Array.isArray(starredRaw) ? starredRaw.map(s => ({
+    name: s.name, full_name: s.full_name, html_url: s.html_url, description: s.description,
+    language: s.language, stargazers_count: s.stargazers_count, forks_count: s.forks_count,
+    owner: { login: s.owner && s.owner.login, avatar_url: s.owner && s.owner.avatar_url }
+  })) : [];
+  const totalOwned = Object.values(langCounts).reduce((a, b) => a + b, 0);
+  const languages = {};
+  Object.entries(langCounts).sort((a, b) => b[1] - a[1]).forEach(([l, c]) => { languages[l] = totalOwned > 0 ? Math.round((c / totalOwned) * 100) : 0; });
+  const sLangCounts = {};
+  starredRepos.forEach(s => { if (s.language) sLangCounts[s.language] = (sLangCounts[s.language] || 0) + 1; });
+  const totalStarredLang = Object.values(sLangCounts).reduce((a, b) => a + b, 0);
+  const starredLanguages = {};
+  Object.entries(sLangCounts).sort((a, b) => b[1] - a[1]).forEach(([l, c]) => { starredLanguages[l] = totalStarredLang > 0 ? Math.round((c / totalStarredLang) * 100) : 0; });
+  const topRepos = Array.isArray(repos) ? [...repos].sort((a, b) => (b.stargazers_count || 0) - (a.stargazers_count || 0)).slice(0, 6) : [];
+  return {
+    success: true,
+    user: { login: user.login, name: user.name || user.login, avatar_url: user.avatar_url, html_url: user.html_url, bio: user.bio, company: user.company, location: user.location, blog: user.blog, public_repos: user.public_repos, followers: user.followers, following: user.following, created_at: user.created_at },
+    totalStars: totalStarsEarned, totalStarsEarned, totalStarred: starredRepos.length, starredCount: starredRepos.length,
+    totalForks, languages, starredLanguages, hasOwnedLanguages: Object.keys(languages).length > 0, hasStarredLanguages: Object.keys(starredLanguages).length > 0,
+    topRepos, starredRepos
+  };
+}
+
 // XSS Prevention: HTML escape utility
 function escapeHtml(str) {
     return String(str ?? '')
@@ -77,8 +162,9 @@ let currentCardTheme = 'dark';
           showLoading(true);
 
           try {
-            const res = await fetch(`/api/github/user?username=${encodeURIComponent(user)}`);
-            const data = await res.json();
+            const data = isGithubStandalone()
+              ? await fetchGithubUserStandalone(user)
+              : await (await fetch(`/api/github/user?username=${encodeURIComponent(user)}`)).json();
 
             if (!data.success) {
               throw new Error(data.error || 'Kullanıcı bulunamadı');
@@ -201,32 +287,39 @@ let currentCardTheme = 'dark';
           }
         }
 
+function safeHttpUrl(url) {
+  try {
+    const u = new URL(String(url || ''));
+    return (u.protocol === 'https:' || u.protocol === 'http:') ? escapeHtml(u.href) : '#';
+  } catch { return '#'; }
+}
+
         function renderStarredRepos(starred) {
           const grid = document.getElementById('starred-repos-grid');
           if (!starred || starred.length === 0) {
-            grid.innerHTML.textContent = "Yükleniyor...";
+            grid.textContent = "Yıldızlanmış repo bulunamadı.";
             return;
           }
 
-          grid.innerHTML = starred.map(r => `
+          window.vibeSetHTML(grid, starred.map(r => `
             <div class="repo-card p-4 rounded-2xl bg-white border border-mistral-hairline hover:border-purple-400 hover:shadow-md transition duration-200 flex flex-col justify-between">
               <div>
                 <div class="flex items-center gap-2 mb-2">
-                  ${r.owner?.avatar_url ? `<img src="${r.owner.avatar_url}" class="w-4 h-4 rounded-full" alt="owner">` : ''}
-                  <span class="text-[11px] font-mono text-mistral-stone truncate">${r.full_name || r.name}</span>
+                  ${r.owner?.avatar_url ? `<img src="${safeHttpUrl(r.owner.avatar_url)}" class="w-4 h-4 rounded-full" alt="owner">` : ''}
+                  <span class="text-[11px] font-mono text-mistral-stone truncate">${escapeHtml(r.full_name || r.name)}</span>
                 </div>
-                <a href="${r.html_url}" target="_blank" rel="noopener" class="font-bold text-sm text-purple-600 hover:underline truncate block">
-                  ${r.name}
+                <a href="${safeHttpUrl(r.html_url)}" target="_blank" rel="noopener" class="font-bold text-sm text-purple-600 hover:underline truncate block">
+                  ${escapeHtml(r.name)}
                 </a>
                 <p class="text-xs text-mistral-slate mt-1.5 line-clamp-2 leading-relaxed">
-                  ${r.description || 'Açıklama bulunmuyor.'}
+                  ${escapeHtml(r.description || 'Açıklama bulunmuyor.')}
                 </p>
               </div>
 
               <div class="pt-3 border-t border-mistral-hairline flex items-center justify-between mt-3 text-xs font-mono text-mistral-slate">
                 <span class="flex items-center gap-1 text-mistral-slate">
-                  <span class="w-2 h-2 rounded-full" style="background-color: ${LANG_COLORS[r.language] || '#a855f7'};"></span>
-                  ${r.language || 'Düz Metin'}
+                  <span class="w-2 h-2 rounded-full" data-vibe-bg="${LANG_COLORS[r.language] || '#a855f7'}"></span>
+                  ${escapeHtml(r.language || 'Düz Metin')}
                 </span>
                 <div class="flex items-center gap-3 font-semibold text-mistral-ink">
                   <span class="text-amber-500 font-bold">${Number(r.stargazers_count || 0).toLocaleString('en-US')}</span>
@@ -234,7 +327,7 @@ let currentCardTheme = 'dark';
                 </div>
               </div>
             </div>
-          `).join('');
+          `).join(''));
         }
 
         function switchLangTab(tab) {
@@ -266,8 +359,8 @@ let currentCardTheme = 'dark';
 
           const langKeys = Object.keys(langs || {});
           if (langKeys.length === 0) {
-            bar.innerHTML = '<div class="w-full h-full bg-slate-100"></div>';
-            cards.innerHTML = `<div class="col-span-full py-6 text-center text-xs text-mistral-stone">${isStarred ? 'Yıldızlanan projelerde dil verisi bulunamadı.' : 'Henüz bizzat oluşturulmuş herkese açık bir kod deposu bulunmuyor.'}</div>`;
+            window.vibeSetHTML(bar, '<div class="w-full h-full bg-slate-100"></div>');
+            window.vibeSetHTML(cards, `<div class="col-span-full py-6 text-center text-xs text-mistral-stone">${isStarred ? 'Yıldızlanan projelerde dil verisi bulunamadı.' : 'Henüz bizzat oluşturulmuş herkese açık bir kod deposu bulunmuyor.'}</div>`);
             if (topBadge) topBadge.innerText = 'Veri Yok';
             return;
           }
@@ -275,26 +368,26 @@ let currentCardTheme = 'dark';
           if (topBadge) topBadge.innerText = (isStarred ? 'İlgi Odağı: ' : 'Lider Dil: ') + langKeys[0];
 
           // İlerleme çubuğu
-          bar.innerHTML = langKeys.map(lang => {
+          window.vibeSetHTML(bar, langKeys.map(lang => {
             const pct = langs[lang];
             const color = LANG_COLORS[lang] || '#a855f7';
-            return `<div class="h-full lang-progress-bar" style="width: ${pct}%; background-color: ${color};" title="${lang}: %${pct}"></div>`;
-          }).join('');
+            return `<div class="h-full lang-progress-bar" data-vibe-w="${pct}%" data-vibe-bg="${color}" title="${escapeHtml(lang)}: %${pct}"></div>`;
+          }).join(''));
 
           // Kartlar
-          cards.innerHTML = langKeys.slice(0, 10).map(lang => {
+          window.vibeSetHTML(cards, langKeys.slice(0, 10).map(lang => {
             const pct = langs[lang];
             const color = LANG_COLORS[lang] || '#a855f7';
             return `
               <div class="p-2.5 rounded-xl bg-white border border-mistral-hairline flex items-center justify-between">
                 <div class="flex items-center gap-2 truncate">
-                  <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${color};"></span>
-                  <span class="font-bold text-xs text-mistral-ink truncate">${lang}</span>
+                  <span class="w-2.5 h-2.5 rounded-full shrink-0" data-vibe-bg="${color}"></span>
+                  <span class="font-bold text-xs text-mistral-ink truncate">${escapeHtml(lang)}</span>
                 </div>
                 <span class="text-xs font-mono font-bold text-mistral-slate ml-1">%${pct}</span>
               </div>
             `;
-          }).join('');
+          }).join(''));
         }
 
         function renderTopRepos(repos) {
@@ -302,33 +395,33 @@ let currentCardTheme = 'dark';
           if (!grid) return;
 
           if (!repos || repos.length === 0) {
-            grid.innerHTML.textContent = "Yükleniyor...";
+            grid.textContent = "Herkese açık repo bulunamadı.";
             return;
           }
 
-          grid.innerHTML = repos.slice(0, 6).map(r => `
+          window.vibeSetHTML(grid, repos.slice(0, 6).map(r => `
             <div class="repo-card p-4 rounded-2xl bg-white border border-mistral-hairline transition flex flex-col justify-between">
               <div>
-                <a href="${r.html_url}" target="_blank" rel="noopener" class="font-bold text-sm text-purple-400 hover:underline truncate block">
-                  ${r.name}
+                <a href="${safeHttpUrl(r.html_url)}" target="_blank" rel="noopener" class="font-bold text-sm text-purple-400 hover:underline truncate block">
+                  ${escapeHtml(r.name)}
                 </a>
                 <p class="text-xs text-mistral-slate mt-1.5 line-clamp-2 leading-relaxed">
-                  ${r.description || 'Açıklama bulunmuyor.'}
+                  ${escapeHtml(r.description || 'Açıklama bulunmuyor.')}
                 </p>
               </div>
 
               <div class="pt-3 border-t border-mistral-hairline flex items-center justify-between mt-3 text-xs font-mono text-mistral-slate">
                 <span class="flex items-center gap-1 text-mistral-slate">
-                  <span class="w-2 h-2 rounded-full" style="background-color: ${LANG_COLORS[r.language] || '#a855f7'};"></span>
-                  ${r.language || 'Düz Metin'}
+                  <span class="w-2 h-2 rounded-full" data-vibe-bg="${LANG_COLORS[r.language] || '#a855f7'}"></span>
+                  ${escapeHtml(r.language || 'Düz Metin')}
                 </span>
                 <div class="flex items-center gap-3">
-                  <span>${r.stargazers_count}</span>
-                  <span>${r.forks_count}</span>
+                  <span>${Number(r.stargazers_count || 0)}</span>
+                  <span>${Number(r.forks_count || 0)}</span>
                 </div>
               </div>
             </div>
-          `).join('');
+          `).join(''));
         }
 
         // 3. Dinamik SVG Rozet Üretimi
@@ -350,17 +443,26 @@ let currentCardTheme = 'dark';
         }
 
         function generateSvgCardPreview(user, theme) {
+          const container = document.getElementById('svg-card-preview');
+          if (isGithubStandalone()) {
+            const dataUri = buildStandaloneGithubCardUri(user, theme, currentStatsData);
+            window.vibeSetHTML(container, `<img src="${dataUri}" alt="GitHub Stats Card" class="vibe-min-h-190 shadow-2xl rounded-2xl max-w-full block">`);
+            const mdSnippet = `[![GitHub Stats](${dataUri})](${window.location.href})`;
+            const htmlSnippet = `<a href="${escapeHtml(window.location.href)}" target="_blank" rel="noopener noreferrer"><img src="${dataUri}" alt="GitHub Profil Analitiği" /></a>`;
+            document.getElementById('snippet-md').value = mdSnippet;
+            document.getElementById('snippet-html').value = htmlSnippet;
+            return;
+          }
           const baseUrl = window.location.origin;
           const cleanUser = encodeURIComponent(user);
           const cleanTheme = encodeURIComponent(theme);
           const cardUrl = `${baseUrl}/api/github/card?user=${cleanUser}&theme=${cleanTheme}`;
-          const container = document.getElementById('svg-card-preview');
 
           // İlk açılışta ve her tema değişiminde tarayıcı önbellek takılmasını önlemek için canlı render
-          container.innerHTML = `<img src="${cardUrl}&t=${Date.now()}" alt="GitHub Stats Card" class="shadow-2xl rounded-2xl max-w-full block" style="min-height: 190px;">`;
+          window.vibeSetHTML(container, `<img src="${cardUrl}&t=${Date.now()}" alt="GitHub Stats Card" class="vibe-min-h-190 shadow-2xl rounded-2xl max-w-full block">`);
 
           const mdSnippet = `[![GitHub Stats](${cardUrl})](${baseUrl}/app/github-analitik)`;
-          const htmlSnippet = `<a href="${baseUrl}/app/github-analitik" target="_blank"><img src="${cardUrl}" alt="GitHub Profil Analitiği" /></a>`;
+          const htmlSnippet = `<a href="${baseUrl}/app/github-analitik" target="_blank" rel="noopener noreferrer"><img src="${cardUrl}" alt="GitHub Profil Analitiği" /></a>`;
 
           document.getElementById('snippet-md').value = mdSnippet;
           document.getElementById('snippet-html').value = htmlSnippet;
